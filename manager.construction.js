@@ -3,11 +3,13 @@
 // llegar a RCL 5). Coloca pocas obras a la vez para no saturar ni gastar CPU.
 // Se puede desactivar cada parte con el objeto BUILD.
 
+var plan = require('manager.plan');
+
 var BUILD = {
     containers: true,
     controllerContainer: true,
-    extensions: true,
-    towers: true,
+    bunker: true,        // estructuras centrales (almacen/torres/spawns/extensiones) via manager.plan
+    ramparts: true,      // ramparts sobre el nucleo (punto 7)
     roads: true,
     links: true
 };
@@ -24,8 +26,8 @@ var constructionManager = {
 
         if(BUILD.containers){          this.sourceContainers(room, spawn); }
         if(BUILD.controllerContainer){ this.controllerContainer(room); }
-        if(BUILD.towers){              this.towers(room, spawn); }
-        if(BUILD.extensions){          this.extensions(room, spawn); }
+        if(BUILD.bunker){              plan.place(room); }
+        if(BUILD.ramparts){            this.ramparts(room); }
         if(BUILD.links){               this.links(room); }
         if(BUILD.roads){               this.roads(room, spawn); }
     },
@@ -88,20 +90,25 @@ var constructionManager = {
         if(spot){ room.createConstructionSite(spot.x, spot.y, STRUCTURE_CONTAINER); }
     },
 
-    // Torre(s) segun el nivel del controlador, cerca del spawn
-    towers: function(room, spawn){
-        var max = CONTROLLER_STRUCTURES[STRUCTURE_TOWER][room.controller.level];
-        if(this.countType(room, STRUCTURE_TOWER) >= max){ return; }
-        var spot = this.findBuildSpot(room, spawn.pos, 2, 5, false, false);
-        if(spot){ room.createConstructionSite(spot.x, spot.y, STRUCTURE_TOWER); }
-    },
-
-    // Una extension nueva por ejecucion, en patron de ajedrez para dejar pasillos
-    extensions: function(room, spawn){
-        var max = CONTROLLER_STRUCTURES[STRUCTURE_EXTENSION][room.controller.level];
-        if(this.countType(room, STRUCTURE_EXTENSION) >= max){ return; }
-        var spot = this.findBuildSpot(room, spawn.pos, 2, 6, true, false);
-        if(spot){ room.createConstructionSite(spot.x, spot.y, STRUCTURE_EXTENSION); }
+    // Ramparts sobre las estructuras nucleo (punto 7): protegen spawn, torres,
+    // almacen y terminal. Coloca uno por ejecucion.
+    ramparts: function(room){
+        if(room.controller.level < 3){ return; }
+        var cores = room.find(FIND_MY_STRUCTURES, {
+            filter: s => s.structureType === STRUCTURE_SPAWN ||
+                         s.structureType === STRUCTURE_TOWER ||
+                         s.structureType === STRUCTURE_STORAGE ||
+                         s.structureType === STRUCTURE_TERMINAL
+        });
+        for(var i = 0; i < cores.length; i++){
+            var pos = cores[i].pos;
+            var rampart =
+                pos.lookFor(LOOK_STRUCTURES).some(s => s.structureType === STRUCTURE_RAMPART) ||
+                pos.lookFor(LOOK_CONSTRUCTION_SITES).some(s => s.structureType === STRUCTURE_RAMPART);
+            if(!rampart){
+                if(room.createConstructionSite(pos.x, pos.y, STRUCTURE_RAMPART) === OK){ return; }
+            }
+        }
     },
 
     // Links (punto 5): se activan solos a partir de RCL 5. Primero el link del

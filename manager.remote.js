@@ -42,6 +42,7 @@ var remoteManager = {
     targets: function(room){
         return Cache.once('remoteTargets_' + room.name, function(){
             if(room.controller.level < MIN_RCL){ return []; }
+            var me = room.controller.owner ? room.controller.owner.username : null;
             var exits = Game.map.describeExits(room.name) || {};
             var candidates = [];
             for(var dir in exits){
@@ -50,6 +51,10 @@ var remoteManager = {
                 var mem = remoteMem(room.name, name);
                 if(mem.blocked){ continue; }
                 if(mem.dangerUntil && Game.time < mem.dangerUntil){ continue; }
+                // Descartar por inteligencia del scout (ocupada por otro / con hostiles)
+                var intel = Memory.intel && Memory.intel[name];
+                if(intel && intel.owner && intel.owner !== me){ continue; }
+                if(intel && intel.hostiles){ continue; }
                 candidates.push(name);
             }
             return candidates.slice(0, REMOTE_MAX);
@@ -67,7 +72,8 @@ var remoteManager = {
         for(var i = 0; i < targets.length; i++){
             var target = targets[i];
             var mem = remoteMem(room.name, target);
-            var srcCount = mem.sources || 1;   // hasta tener vision, asumimos 1 fuente
+            var intel = Memory.intel && Memory.intel[target];
+            var srcCount = mem.sources || (intel && intel.sources) || 1;
 
             var minerBody = body.remoteMiner(budget);
             if(minerBody.length && this.countRemote(room.name, target, 'remoteMiner') < srcCount){
@@ -90,7 +96,7 @@ var remoteManager = {
     // Mueve el creep hacia el centro de otra sala. Devuelve true si sigue en transito.
     travel: function(creep, roomName){
         if(creep.room.name === roomName){ return false; }
-        creep.moveTo(new RoomPosition(25, 25, roomName), {
+        creep.travelTo(new RoomPosition(25, 25, roomName), {
             reusePath: 20, range: 20, visualizePathStyle: {stroke: '#ffffff'}
         });
         return true;
@@ -101,8 +107,8 @@ var remoteManager = {
         var home = creep.memory.home;
         var homeRoom = Game.rooms[home];
         var anchor = homeRoom && (homeRoom.storage || homeRoom.find(FIND_MY_SPAWNS)[0]);
-        if(anchor){ creep.moveTo(anchor, {reusePath: 20}); }
-        else { creep.moveTo(new RoomPosition(25, 25, home), {reusePath: 20, range: 20}); }
+        if(anchor){ creep.travelTo(anchor, {reusePath: 20}); }
+        else { creep.travelTo(new RoomPosition(25, 25, home), {reusePath: 20, range: 20}); }
     },
 
     // Comprueba la sala remota: marca peligro/bloqueo y registra nº de fuentes.

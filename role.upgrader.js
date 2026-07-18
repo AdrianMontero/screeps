@@ -21,14 +21,14 @@ var roleUpgrader = {
 
         if(creep.memory.upgrading){
             if(creep.upgradeController(creep.room.controller) === ERR_NOT_IN_RANGE){
-                creep.moveTo(creep.room.controller, {visualizePathStyle: {stroke: '#66ccff'}, reusePath: 20});
+                creep.travelTo(creep.room.controller, {visualizePathStyle: {stroke: '#66ccff'}, reusePath: 20});
             }
         } else {
             // Coger del contenedor/link del controlador si tiene energia
             var supply = S.controllerSupply(creep.room);
             if(supply && supply.store[RESOURCE_ENERGY] > 0){
                 if(creep.withdraw(supply, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE){
-                    creep.moveTo(supply, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 20});
+                    creep.travelTo(supply, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 20});
                 }
             } else {
                 // Respaldo (todavia sin infraestructura de controlador)

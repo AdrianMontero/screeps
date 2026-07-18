@@ -31,7 +31,7 @@ var roleRemoteHauler = {
             }
             if(dest){
                 if(creep.transfer(dest, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE){
-                    creep.moveTo(dest, {reusePath: 15, visualizePathStyle: {stroke: '#ffffff'}});
+                    creep.travelTo(dest, {reusePath: 15, visualizePathStyle: {stroke: '#ffffff'}});
                 }
             }
         } else {
@@ -44,7 +44,7 @@ var roleRemoteHauler = {
             });
             if(dropped){
                 if(creep.pickup(dropped) === ERR_NOT_IN_RANGE){
-                    creep.moveTo(dropped, {reusePath: 15, visualizePathStyle: {stroke: '#ffaa00'}});
+                    creep.travelTo(dropped, {reusePath: 15, visualizePathStyle: {stroke: '#ffaa00'}});
                 }
                 return;
             }
@@ -54,7 +54,7 @@ var roleRemoteHauler = {
             });
             if(container){
                 if(creep.withdraw(container, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE){
-                    creep.moveTo(container, {reusePath: 15, visualizePathStyle: {stroke: '#ffaa00'}});
+                    creep.travelTo(container, {reusePath: 15, visualizePathStyle: {stroke: '#ffaa00'}});
                 }
             }
         }

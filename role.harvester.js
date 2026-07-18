@@ -53,7 +53,7 @@ var roleHarvester = {
             }
             if(source) {
                 if(creep.harvest(source) == ERR_NOT_IN_RANGE) {
-                    creep.moveTo(source);
+                    creep.travelTo(source);
                 }
             }
         }
@@ -70,7 +70,7 @@ var roleHarvester = {
             });
             if(target) {
                 if(creep.transfer(target, RESOURCE_ENERGY) == ERR_NOT_IN_RANGE) {
-                    creep.moveTo(target);
+                    creep.travelTo(target);
                 }
             }
         }

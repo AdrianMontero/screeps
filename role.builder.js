@@ -17,12 +17,12 @@ var roleBuilder = {
             var site = creep.pos.findClosestByPath(FIND_CONSTRUCTION_SITES);
             if(site){
                 if(creep.build(site) === ERR_NOT_IN_RANGE){
-                    creep.moveTo(site, {visualizePathStyle: {stroke: '#33ff33'}});
+                    creep.travelTo(site, {visualizePathStyle: {stroke: '#33ff33'}});
                 }
             } else {
                 // Sin obras pendientes: ayudar subiendo el controlador
                 if(creep.upgradeController(creep.room.controller) === ERR_NOT_IN_RANGE){
-                    creep.moveTo(creep.room.controller, {visualizePathStyle: {stroke: '#66ccff'}});
+                    creep.travelTo(creep.room.controller, {visualizePathStyle: {stroke: '#66ccff'}});
                 }
             }
         } else {

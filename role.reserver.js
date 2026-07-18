@@ -21,13 +21,13 @@ var roleReserver = {
 
         if(enemyOwner || enemyReservation){
             if(creep.attackController(ctrl) === ERR_NOT_IN_RANGE){
-                creep.moveTo(ctrl, {reusePath: 20});
+                creep.travelTo(ctrl, {reusePath: 20});
             }
             return;
         }
 
         if(creep.reserveController(ctrl) === ERR_NOT_IN_RANGE){
-            creep.moveTo(ctrl, {reusePath: 20, visualizePathStyle: {stroke: '#66ccff'}});
+            creep.travelTo(ctrl, {reusePath: 20, visualizePathStyle: {stroke: '#66ccff'}});
         }
     }
 };

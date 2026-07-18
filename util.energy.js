@@ -18,7 +18,7 @@ var energyUtil = {
             var pool = creep.pos.findClosestByPath(pools);
             if(pool){
                 if(creep.withdraw(pool, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE){
-                    creep.moveTo(pool, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
+                    creep.travelTo(pool, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
                 }
                 return;
             }
@@ -30,7 +30,7 @@ var energyUtil = {
         });
         if(dropped){
             if(creep.pickup(dropped) === ERR_NOT_IN_RANGE){
-                creep.moveTo(dropped, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
+                creep.travelTo(dropped, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
             }
             return;
         }
@@ -39,7 +39,7 @@ var energyUtil = {
         var source = creep.pos.findClosestByPath(FIND_SOURCES_ACTIVE);
         if(source){
             if(creep.harvest(source) === ERR_NOT_IN_RANGE){
-                creep.moveTo(source, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
+                creep.travelTo(source, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
             }
         }
     }

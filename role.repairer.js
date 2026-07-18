@@ -1,4 +1,5 @@
 var energyUtil = require('util.energy');
+var repair = require('util.repair');
 
 var roleRepairer = {
 
@@ -14,27 +15,21 @@ var roleRepairer = {
         }
 
         if(creep.memory.repairing){
-            // Estructura dañada mas cercana. Murallas y ramparts solo si estan muy
-            // bajas (tienen millones de hits y vaciarian al reparador).
-            var target = creep.pos.findClosestByPath(FIND_STRUCTURES, {
-                filter: s => s.hits < s.hitsMax && (
-                    (s.structureType !== STRUCTURE_WALL && s.structureType !== STRUCTURE_RAMPART) ||
-                    s.hits < 10000
-                )
-            });
+            // Prioriza criticas por ratio de vida y mantiene ramparts/muros al umbral
+            var target = repair.pick(creep.room, creep.pos, true);
             if(target){
                 if(creep.repair(target) === ERR_NOT_IN_RANGE){
-                    creep.moveTo(target, {visualizePathStyle: {stroke: '#ff9999'}});
+                    creep.travelTo(target, {visualizePathStyle: {stroke: '#ff9999'}});
                 }
             } else {
                 // Nada que reparar: construir o subir el controlador
                 var site = creep.pos.findClosestByPath(FIND_CONSTRUCTION_SITES);
                 if(site){
                     if(creep.build(site) === ERR_NOT_IN_RANGE){
-                        creep.moveTo(site, {visualizePathStyle: {stroke: '#33ff33'}});
+                        creep.travelTo(site, {visualizePathStyle: {stroke: '#33ff33'}});
                     }
                 } else if(creep.upgradeController(creep.room.controller) === ERR_NOT_IN_RANGE){
-                    creep.moveTo(creep.room.controller, {visualizePathStyle: {stroke: '#66ccff'}});
+                    creep.travelTo(creep.room.controller, {visualizePathStyle: {stroke: '#66ccff'}});
                 }
             }
         } else {

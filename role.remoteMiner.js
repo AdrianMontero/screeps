@@ -16,7 +16,7 @@ var roleRemoteMiner = {
         if(!source){ return; }
 
         if(creep.harvest(source) === ERR_NOT_IN_RANGE){
-            creep.moveTo(source, {reusePath: 20, visualizePathStyle: {stroke: '#ffaa00'}});
+            creep.travelTo(source, {reusePath: 20, visualizePathStyle: {stroke: '#ffaa00'}});
         }
     }
 };

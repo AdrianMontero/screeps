@@ -33,12 +33,12 @@ var roleMiner = {
         if(container){
             // Colocarse justo encima del contenedor
             if(!creep.pos.isEqualTo(container.pos)){
-                creep.moveTo(container, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 20});
+                creep.travelTo(container, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 20});
                 return;
             }
         } else if(!creep.pos.inRangeTo(source, 1)){
             // Todavia sin contenedor: ponerse al lado de la fuente
-            creep.moveTo(source, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 20});
+            creep.travelTo(source, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 20});
             return;
         }
 

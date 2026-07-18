@@ -70,6 +70,16 @@ var bodyLib = {
     // Porteador remoto: CARRY + MOVE 1:1 (plena velocidad en llano) y grande.
     remoteHauler: function(budget){
         return repeat([CARRY, MOVE], budget, 40);
+    },
+
+    // Defensor: RANGED_ATTACK + MOVE 1:1 -> movilidad total para hostigar (punto 7)
+    defender: function(budget){
+        return repeat([RANGED_ATTACK, MOVE], budget, 20);
+    },
+
+    // Explorador: 1 MOVE, barato y rapido (punto 14)
+    scout: function(){
+        return [MOVE];
     }
 };
 

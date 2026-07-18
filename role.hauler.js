@@ -4,6 +4,7 @@
 // necesita energia y no hay otra fuente, la saca del almacen.
 
 var S = require('util.structures');
+var logistics = require('manager.logistics');
 
 var roleHauler = {
 
@@ -27,27 +28,12 @@ var roleHauler = {
     },
 
     deliver: function(creep){
-        // 1. spawn / extension / torre que necesiten energia (el mas cercano)
-        var target = creep.pos.findClosestByPath(S.fillTargets(creep.room));
-
-        // 2. contenedor del controlador (para alimentar a los upgraders)
-        if(!target){
-            var supply = S.controllerSupply(creep.room);
-            if(supply && supply.structureType === STRUCTURE_CONTAINER &&
-               supply.store.getFreeCapacity(RESOURCE_ENERGY) > 0){
-                target = supply;
-            }
-        }
-
-        // 3. almacen (sobrante)
-        if(!target && creep.room.storage &&
-           creep.room.storage.store.getFreeCapacity(RESOURCE_ENERGY) > 0){
-            target = creep.room.storage;
-        }
-
+        // El sistema de logistica elige el destino por prioridad y distancia,
+        // reservando la carga para no amontonar porteadores en el mismo sitio.
+        var target = logistics.pickDelivery(creep);
         if(target){
             if(creep.transfer(target, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE){
-                creep.moveTo(target, {visualizePathStyle: {stroke: '#ffffff'}, reusePath: 10});
+                creep.travelTo(target, {visualizePathStyle: {stroke: '#ffffff'}, reusePath: 10});
             }
         }
     },
@@ -59,7 +45,7 @@ var roleHauler = {
         });
         if(dropped){
             if(creep.pickup(dropped) === ERR_NOT_IN_RANGE){
-                creep.moveTo(dropped, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
+                creep.travelTo(dropped, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
             }
             return;
         }
@@ -70,7 +56,7 @@ var roleHauler = {
             var best = containers.reduce((a, b) =>
                 b.store[RESOURCE_ENERGY] > a.store[RESOURCE_ENERGY] ? b : a);
             if(creep.withdraw(best, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE){
-                creep.moveTo(best, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
+                creep.travelTo(best, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
             }
             return;
         }
@@ -80,7 +66,7 @@ var roleHauler = {
         if(creep.room.storage && creep.room.storage.store[RESOURCE_ENERGY] > 0 &&
            S.fillTargets(creep.room).length > 0){
             if(creep.withdraw(creep.room.storage, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE){
-                creep.moveTo(creep.room.storage, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
+                creep.travelTo(creep.room.storage, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
             }
         }
     }
