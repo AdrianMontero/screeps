@@ -1,23 +1,27 @@
-// Rutina compartida para rellenar de energia a un creep, priorizando la energia
-// ya almacenada (contenedores / almacen) o tirada en el suelo antes de ponerse a
-// minar. Asi los upgraders/builders/repairers no compiten con los mineros por las
-// fuentes. (Puntos 3 y 4: reutilizar energia almacenada + logica compartida.)
+// Rutina compartida para rellenar de energia a un creep (puntos 3 y 4).
+// Prioriza energia ya almacenada en contenedores DE FUENTE o en el almacen
+// (nunca del contenedor del controlador, que es solo para los upgraders) y la
+// energia tirada en el suelo; solo mina como ultimo recurso.
+
+var S = require('util.structures');
 
 var energyUtil = {
 
     /** @param {Creep} creep **/
     gather: function(creep){
-        // 1. Contenedor o almacen con energia
-        var store = creep.pos.findClosestByPath(FIND_STRUCTURES, {
-            filter: s => (s.structureType === STRUCTURE_CONTAINER ||
-                          s.structureType === STRUCTURE_STORAGE) &&
-                         s.store[RESOURCE_ENERGY] > 0
-        });
-        if(store){
-            if(creep.withdraw(store, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE){
-                creep.moveTo(store, {visualizePathStyle: {stroke: '#ffaa00'}});
+        // 1. Contenedores de fuente / almacen con energia
+        var pools = S.sourceContainers(creep.room).filter(c => c.store[RESOURCE_ENERGY] > 0);
+        if(creep.room.storage && creep.room.storage.store[RESOURCE_ENERGY] > 0){
+            pools.push(creep.room.storage);
+        }
+        if(pools.length){
+            var pool = creep.pos.findClosestByPath(pools);
+            if(pool){
+                if(creep.withdraw(pool, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE){
+                    creep.moveTo(pool, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
+                }
+                return;
             }
-            return;
         }
 
         // 2. Energia tirada en el suelo (la que sueltan los mineros)
@@ -26,7 +30,7 @@ var energyUtil = {
         });
         if(dropped){
             if(creep.pickup(dropped) === ERR_NOT_IN_RANGE){
-                creep.moveTo(dropped, {visualizePathStyle: {stroke: '#ffaa00'}});
+                creep.moveTo(dropped, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
             }
             return;
         }
@@ -35,7 +39,7 @@ var energyUtil = {
         var source = creep.pos.findClosestByPath(FIND_SOURCES_ACTIVE);
         if(source){
             if(creep.harvest(source) === ERR_NOT_IN_RANGE){
-                creep.moveTo(source, {visualizePathStyle: {stroke: '#ffaa00'}});
+                creep.moveTo(source, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 10});
             }
         }
     }

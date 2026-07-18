@@ -25,7 +25,7 @@ var roleMiner = {
         if(!source){ source = assignSource(creep); }
         if(!source){ return; }
 
-        // Contenedor pegado a la fuente (si ya se ha construido)
+        // Contenedor pegado a la fuente (buffer para los porteadores)
         var container = source.pos.findInRange(FIND_STRUCTURES, 1, {
             filter: s => s.structureType === STRUCTURE_CONTAINER
         })[0];
@@ -33,21 +33,31 @@ var roleMiner = {
         if(container){
             // Colocarse justo encima del contenedor
             if(!creep.pos.isEqualTo(container.pos)){
-                creep.moveTo(container, {visualizePathStyle: {stroke: '#ffaa00'}});
+                creep.moveTo(container, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 20});
                 return;
             }
         } else if(!creep.pos.inRangeTo(source, 1)){
             // Todavia sin contenedor: ponerse al lado de la fuente
-            creep.moveTo(source, {visualizePathStyle: {stroke: '#ffaa00'}});
+            creep.moveTo(source, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 20});
             return;
         }
 
         // Minar
         creep.harvest(source);
 
-        // Si hay contenedor y llevamos algo encima, depositarlo dentro
-        if(container && creep.store[RESOURCE_ENERGY] > 0){
-            creep.transfer(container, RESOURCE_ENERGY);
+        // Depositar lo que llevemos: primero llenar el contenedor (buffer para los
+        // porteadores -> spawn); el SOBRANTE va al link contiguo (junto al minero),
+        // que lo envia a los upgraders. El link se busca a rango 1 del propio creep.
+        if(creep.store[RESOURCE_ENERGY] > 0){
+            if(container && container.store.getFreeCapacity(RESOURCE_ENERGY) > 0){
+                creep.transfer(container, RESOURCE_ENERGY);
+            } else {
+                var link = creep.pos.findInRange(FIND_STRUCTURES, 1, {
+                    filter: s => s.structureType === STRUCTURE_LINK &&
+                                 s.store.getFreeCapacity(RESOURCE_ENERGY) > 0
+                })[0];
+                if(link){ creep.transfer(link, RESOURCE_ENERGY); }
+            }
         }
     }
 };

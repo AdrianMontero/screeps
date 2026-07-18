@@ -1,4 +1,10 @@
+// Upgrader estatico (punto 1): bebe del contenedor/link pegado al controlador
+// (lo llenan los porteadores / la red de links) y se queda alli subiendo el
+// controlador, sin ir a competir por las fuentes. Si aun no hay contenedor de
+// controlador, usa la recogida generica como respaldo.
+
 var energyUtil = require('util.energy');
+var S = require('util.structures');
 
 var roleUpgrader = {
 
@@ -15,11 +21,19 @@ var roleUpgrader = {
 
         if(creep.memory.upgrading){
             if(creep.upgradeController(creep.room.controller) === ERR_NOT_IN_RANGE){
-                creep.moveTo(creep.room.controller, {visualizePathStyle: {stroke: '#66ccff'}});
+                creep.moveTo(creep.room.controller, {visualizePathStyle: {stroke: '#66ccff'}, reusePath: 20});
             }
         } else {
-            // Coge energia almacenada antes que minar (no compite con los mineros)
-            energyUtil.gather(creep);
+            // Coger del contenedor/link del controlador si tiene energia
+            var supply = S.controllerSupply(creep.room);
+            if(supply && supply.store[RESOURCE_ENERGY] > 0){
+                if(creep.withdraw(supply, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE){
+                    creep.moveTo(supply, {visualizePathStyle: {stroke: '#ffaa00'}, reusePath: 20});
+                }
+            } else {
+                // Respaldo (todavia sin infraestructura de controlador)
+                energyUtil.gather(creep);
+            }
         }
     }
 };

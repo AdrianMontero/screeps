@@ -46,6 +46,30 @@ var bodyLib = {
         body.push(CARRY);
         for(var j = 0; j < move; j++){ body.push(MOVE); }
         return body;
+    },
+
+    // --- Roles remotos (punto 6) ---
+
+    // Reservador: hasta 2 CLAIM (mantiene la reserva) con MOVE 1:1.
+    // CLAIM(600) + MOVE(50) = 650 por pareja.
+    reserver: function(budget){
+        var claims = Math.min(2, Math.floor(budget / 650));
+        if(claims < 1){ return []; }
+        var body = [];
+        for(var i = 0; i < claims; i++){ body.push(CLAIM); }
+        for(var j = 0; j < claims; j++){ body.push(MOVE); }
+        return body;
+    },
+
+    // Minero remoto: WORK + MOVE 1:1 (viaja lejos, a menudo sin carreteras).
+    // Sin CARRY: mina y suelta la energia en el suelo para el porteador remoto.
+    remoteMiner: function(budget){
+        return repeat([WORK, MOVE], budget, 12);   // hasta 6 WORK / 6 MOVE
+    },
+
+    // Porteador remoto: CARRY + MOVE 1:1 (plena velocidad en llano) y grande.
+    remoteHauler: function(budget){
+        return repeat([CARRY, MOVE], budget, 40);
     }
 };
 
